@@ -9,9 +9,43 @@ function needString(name, x) {
   return x;
 }
 
+function utf8Bytes(s) {
+  const bytes = [];
+  for (const ch of s) {
+    let cp = ch.codePointAt(0);
+    if (cp < 0x80) bytes.push(cp);
+    else if (cp < 0x800) bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    else if (cp < 0x10000) bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    else bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+  }
+  return bytes;
+}
+
+function utf8String(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length;) {
+    const b = bytes[i];
+    let cp, n;
+    if (b < 0x80) { cp = b; n = 1; }
+    else if ((b & 0xe0) === 0xc0) { cp = b & 0x1f; n = 2; }
+    else if ((b & 0xf0) === 0xe0) { cp = b & 0x0f; n = 3; }
+    else if ((b & 0xf8) === 0xf0) { cp = b & 0x07; n = 4; }
+    else { out += '\uFFFD'; i++; continue; }
+    let ok = i + n <= bytes.length;
+    for (let j = 1; ok && j < n; j++) {
+      if ((bytes[i + j] & 0xc0) !== 0x80) ok = false;
+      else cp = (cp << 6) | (bytes[i + j] & 0x3f);
+    }
+    if (!ok) { out += '\uFFFD'; i++; continue; }
+    out += String.fromCodePoint(cp);
+    i += n;
+  }
+  return out;
+}
+
 function queryEscape(s) {
   let out = '';
-  for (const b of new TextEncoder().encode(s)) {
+  for (const b of utf8Bytes(s)) {
     const c = String.fromCharCode(b);
     if (/[A-Za-z0-9\-_.~]/.test(c)) out += c;
     else if (b === 0x20) out += '+';
@@ -31,10 +65,10 @@ function queryUnescape(name, s) {
       bytes.push(parseInt(hex, 16));
       i += 2;
     } else {
-      for (const b of new TextEncoder().encode(c)) bytes.push(b);
+      for (const b of utf8Bytes(c)) bytes.push(b);
     }
   }
-  return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+  return utf8String(bytes);
 }
 
 defineBuiltin('urlquery.encode', { fn: (x) => queryEscape(needString('urlquery.encode', x)) });
