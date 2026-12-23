@@ -12,7 +12,7 @@ function needString(name, x) {
 function utf8Bytes(s) {
   const bytes = [];
   for (const ch of s) {
-    let cp = ch.codePointAt(0);
+    const cp = ch.codePointAt(0);
     if (cp < 0x80) bytes.push(cp);
     else if (cp < 0x800) bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
     else if (cp < 0x10000) bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
@@ -71,11 +71,11 @@ function queryUnescape(name, s) {
   return utf8String(bytes);
 }
 
-defineBuiltin('urlquery.encode', { fn: (x) => queryEscape(needString('urlquery.encode', x)) });
-defineBuiltin('urlquery.decode', { fn: (x) => queryUnescape('urlquery.decode', needString('urlquery.decode', x)) });
+defineBuiltin('urlquery.encode', { fn: ([x]) => queryEscape(needString('urlquery.encode', x)) });
+defineBuiltin('urlquery.decode', { fn: ([x]) => queryUnescape('urlquery.decode', needString('urlquery.decode', x)) });
 
 defineBuiltin('urlquery.encode_object', {
-  fn: (x) => {
+  fn: ([x]) => {
     const name = 'urlquery.encode_object';
     if (!(x instanceof RegoObject)) throw operandTypeError(name, 1, 'object', x);
     const pairs = [];
@@ -91,7 +91,7 @@ defineBuiltin('urlquery.encode_object', {
 });
 
 defineBuiltin('urlquery.decode_object', {
-  fn: (x) => {
+  fn: ([x]) => {
     const name = 'urlquery.decode_object';
     const s = needString(name, x);
     const byKey = new Map();
