@@ -84,3 +84,7 @@ templates, `rego.parse_module` and the deprecated builtins. DESIGN.md "Out of sc
 
 [![make.fun](https://make.fun/badge/desk-spec-rego-20261218/moonz-ai.svg)](https://make.fun/bounty/desk-spec-rego-20261218)
 [![make.fun](https://make.fun/badge/desk-spec-rego-20261218/moonz-ai/standing.svg)](https://make.fun/bounty/desk-spec-rego-20261218)
+
+[![make.fun](https://make.fun/badge/desk-spec-rego-20261218.svg)](https://make.fun/bounty/desk-spec-rego-20261218)
+[![rank](https://make.fun/badge/desk-spec-rego-20261218/moonz-ai/spec-rego/rank.svg)](https://make.fun/bounty/desk-spec-rego-20261218)
+[![reward](https://make.fun/badge/desk-spec-rego-20261218/moonz-ai/spec-rego/reward.svg)](https://make.fun/bounty/desk-spec-rego-20261218)
